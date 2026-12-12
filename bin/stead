@@ -52,7 +52,7 @@ warn() { printf 'stead: %s\n' "$*" >&2; }
 case "${1-}" in shell-init) ;; *)
 case "$STEAD_HOME$CLAUDE_HOME$CODEX_REAL" in
 	*$'\t'* | *$'\n'*)
-		# Exit 2, NOT die's 1. _stead_exec reads 1 as "unbound, run the real binary", so
+		# Exit 2, NOT die's 1. stead_exec reads 1 as "unbound, run the real binary", so
 		# dying here would launch a bound client repo on the default account - the very
 		# outcome resolve() fails closed to avoid. 2 is the wrapper's "refuse" code.
 		warn "a tab or newline in a stead home path is not supported (STEAD_HOME / CLAUDE_HOME / CODEX_HOME)"
@@ -597,7 +597,7 @@ cmd_doctor() {
 # Emitted for eval in a shell rc. Keeps resolution in this script so there is one implementation.
 cmd_shell_init() {
 	cat <<'EOF'
-_stead_exec() {
+stead_exec() {
 	local tool=$1 rc=0 profile
 	shift
 	profile=$(command stead which --quiet 2>/dev/null) || rc=$?
@@ -611,8 +611,8 @@ _stead_exec() {
 		command "$tool" "$@"   # unbound, or stead missing/broken: never block the real binary
 	fi
 }
-claude() { _stead_exec claude "$@"; }
-codex()  { _stead_exec codex  "$@"; }
+claude() { stead_exec claude "$@"; }
+codex()  { stead_exec codex  "$@"; }
 EOF
 }
 

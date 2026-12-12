@@ -144,6 +144,12 @@ out_bound=$(cd "$TMP/proj"      && PATH="$TMP/shim:$PATH" bash -c 'eval "$(stead
 out_free=$(cd  "$TMP/elsewhere" && PATH="$TMP/shim:$PATH" bash -c 'eval "$(stead shell-init)"; claude')
 check "bound dir gets profile"    '[ "$out_bound" = "claude ran with CLAUDE_CONFIG_DIR=$STEAD_HOME/profiles/work/claude" ]'
 check "unbound dir passes through" '[ "$out_free" = "claude ran with CLAUDE_CONFIG_DIR=none" ]'
+# Claude Code's shell snapshot keeps the functions a shell rc defined but drops those named with
+# ONE leading underscore (_x, as completion functions are; __x stays), so a wrapper that calls one
+# fails in Claude's own Bash tool.
+out_snap=$(cd "$TMP/proj" && PATH="$TMP/shim:$PATH" bash -c 'eval "$(stead shell-init)"
+	for f in $(compgen -A function _); do [[ $f == _[!_]* ]] && unset -f "$f"; done; claude')
+check "wrapper survives a snapshot without _ functions" '[ "$out_snap" = "$out_bound" ]'
 
 # The wrapper must refuse rather than silently fall back to the default account.
 echo "../../etc" >"$TMP/proj/.stead"
